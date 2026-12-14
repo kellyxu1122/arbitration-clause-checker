@@ -59,16 +59,16 @@ TRAINING_DATA = [
     ("Any dispute shall be finally resolved by arbitration administered by the World Trade Arbitration Association in accordance with its arbitration rules. The seat shall be London.", 1),
 
     # ---- Pathological: missing seat / governing law (label 1) ----
-    ("Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration administered by the International Chamber of Commerce in accordance with the ICC Rules of Arbitration. The tribunal shall consist of one arbitrator.", 1),
-    ("All disputes shall be referred to and finally resolved by arbitration administered by the LCIA under the LCIA Rules. The number of arbitrators shall be three.", 1),
-    ("Any controversy or claim arising out of this contract shall be settled by arbitration administered by SIAC under the SIAC Rules. The tribunal shall consist of one arbitrator.", 1),
-    ("Disputes arising hereunder shall be finally resolved by arbitration administered by HKIAC under the HKIAC Rules. The arbitration shall be conducted in English.", 1),
-    ("Any dispute shall be finally settled by arbitration administered by the AAA under its Commercial Arbitration Rules. The tribunal shall consist of three arbitrators.", 1),
+    ("Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration administered by the International Chamber of Commerce in accordance with the ICC Rules of Arbitration. The tribunal shall consist of one arbitrator.", 0),  # relabelled 0: names an institution whose rules fix seat/tribunal; silence is advisory
+    ("All disputes shall be referred to and finally resolved by arbitration administered by the LCIA under the LCIA Rules. The number of arbitrators shall be three.", 0),  # relabelled 0: names an institution whose rules fix seat/tribunal; silence is advisory
+    ("Any controversy or claim arising out of this contract shall be settled by arbitration administered by SIAC under the SIAC Rules. The tribunal shall consist of one arbitrator.", 0),  # relabelled 0: names an institution whose rules fix seat/tribunal; silence is advisory
+    ("Disputes arising hereunder shall be finally resolved by arbitration administered by HKIAC under the HKIAC Rules. The arbitration shall be conducted in English.", 0),  # relabelled 0: names an institution whose rules fix seat/tribunal; silence is advisory
+    ("Any dispute shall be finally settled by arbitration administered by the AAA under its Commercial Arbitration Rules. The tribunal shall consist of three arbitrators.", 0),  # relabelled 0: names an institution whose rules fix seat/tribunal; silence is advisory
 
     # ---- Pathological: vague scope only, otherwise complete (label 1) ----
-    ("Disputes shall be finally resolved by arbitration administered by the ICC under the ICC Rules. The seat of arbitration shall be Paris. The tribunal shall consist of one arbitrator. This Agreement is governed by French law.", 1),
-    ("Disagreements between the parties under this contract shall be settled by arbitration administered by LCIA under the LCIA Rules. The seat shall be London. The tribunal shall consist of one arbitrator. This Agreement is governed by English law.", 1),
-    ("Any matter in dispute shall be resolved by arbitration administered by SIAC under the SIAC Rules. The seat shall be Singapore. There shall be one arbitrator. This Agreement is governed by Singapore law.", 1),
+    ("Disputes shall be finally resolved by arbitration administered by the ICC under the ICC Rules. The seat of arbitration shall be Paris. The tribunal shall consist of one arbitrator. This Agreement is governed by French law.", 0),  # relabelled 0: broad but informal scope wording; courts read such clauses widely (pro-arbitration construction)
+    ("Disagreements between the parties under this contract shall be settled by arbitration administered by LCIA under the LCIA Rules. The seat shall be London. The tribunal shall consist of one arbitrator. This Agreement is governed by English law.", 0),  # relabelled 0: broad but informal scope wording; courts read such clauses widely (pro-arbitration construction)
+    ("Any matter in dispute shall be resolved by arbitration administered by SIAC under the SIAC Rules. The seat shall be Singapore. There shall be one arbitrator. This Agreement is governed by Singapore law.", 0),  # relabelled 0: broad but informal scope wording; courts read such clauses widely (pro-arbitration construction)
 
     # ---- Pathological: combined multiple defects (label 1) ----
     ("If a dispute arises, either party may submit the matter to the International Arbitration Council for resolution. Alternatively, either party may pursue litigation in any court it deems appropriate.", 1),
@@ -130,17 +130,17 @@ TRAINING_DATA = [
     ("All disputes arising out of this Agreement shall be submitted to the International Trade Dispute Centre for arbitration under its rules. The seat shall be New York.", 1),
 
     # ---- Pathological: missing seat / governing law, more variants (label 1) ----
-    ("Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration administered by the DIS in accordance with the DIS Arbitration Rules. The tribunal shall consist of three arbitrators.", 1),
-    ("All disputes shall be referred to and finally resolved by arbitration administered by the JCAA under its Commercial Arbitration Rules. The number of arbitrators shall be one.", 1),
-    ("Any controversy or claim arising out of this contract shall be settled by arbitration administered by the KCAB under its International Arbitration Rules. The tribunal shall consist of one arbitrator.", 1),
-    ("Disputes arising hereunder shall be finally resolved by arbitration administered by DIAC under the DIAC Rules. The arbitration shall be conducted in English.", 1),
-    ("Any dispute shall be finally settled by arbitration administered by the Beijing Arbitration Commission under its rules. The tribunal shall consist of three arbitrators.", 1),
-    ("Any dispute arising out of this contract shall be resolved by arbitration administered by the Shanghai International Arbitration Centre. The tribunal shall be composed of one arbitrator.", 1),
+    ("Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration administered by the DIS in accordance with the DIS Arbitration Rules. The tribunal shall consist of three arbitrators.", 0),  # relabelled 0: names an institution whose rules fix seat/tribunal; silence is advisory
+    ("All disputes shall be referred to and finally resolved by arbitration administered by the JCAA under its Commercial Arbitration Rules. The number of arbitrators shall be one.", 0),  # relabelled 0: names an institution whose rules fix seat/tribunal; silence is advisory
+    ("Any controversy or claim arising out of this contract shall be settled by arbitration administered by the KCAB under its International Arbitration Rules. The tribunal shall consist of one arbitrator.", 0),  # relabelled 0: names an institution whose rules fix seat/tribunal; silence is advisory
+    ("Disputes arising hereunder shall be finally resolved by arbitration administered by DIAC under the DIAC Rules. The arbitration shall be conducted in English.", 0),  # relabelled 0: names an institution whose rules fix seat/tribunal; silence is advisory
+    ("Any dispute shall be finally settled by arbitration administered by the Beijing Arbitration Commission under its rules. The tribunal shall consist of three arbitrators.", 0),  # relabelled 0: names an institution whose rules fix seat/tribunal; silence is advisory
+    ("Any dispute arising out of this contract shall be resolved by arbitration administered by the Shanghai International Arbitration Centre. The tribunal shall be composed of one arbitrator.", 0),  # relabelled 0: names an institution whose rules fix seat/tribunal; silence is advisory
 
     # ---- Pathological: vague scope, more variants (label 1) ----
-    ("Disputes shall be finally resolved by arbitration administered by the DIS under the DIS Rules. The seat of arbitration shall be Frankfurt. The tribunal shall consist of one arbitrator. This Agreement is governed by German law.", 1),
-    ("Disagreements between the parties shall be settled by arbitration administered by JCAA under its rules. The seat shall be Tokyo. The tribunal shall consist of one arbitrator. This Agreement is governed by Japanese law.", 1),
-    ("Any matter in dispute shall be resolved by arbitration administered by the Beijing Arbitration Commission under its rules. The seat shall be Beijing. There shall be one arbitrator. This Agreement is governed by Chinese law.", 1),
+    ("Disputes shall be finally resolved by arbitration administered by the DIS under the DIS Rules. The seat of arbitration shall be Frankfurt. The tribunal shall consist of one arbitrator. This Agreement is governed by German law.", 0),  # relabelled 0: broad but informal scope wording; courts read such clauses widely (pro-arbitration construction)
+    ("Disagreements between the parties shall be settled by arbitration administered by JCAA under its rules. The seat shall be Tokyo. The tribunal shall consist of one arbitrator. This Agreement is governed by Japanese law.", 0),  # relabelled 0: broad but informal scope wording; courts read such clauses widely (pro-arbitration construction)
+    ("Any matter in dispute shall be resolved by arbitration administered by the Beijing Arbitration Commission under its rules. The seat shall be Beijing. There shall be one arbitrator. This Agreement is governed by Chinese law.", 0),  # relabelled 0: broad but informal scope wording; courts read such clauses widely (pro-arbitration construction)
 
     # ---- Pathological: combined multiple defects, more variants (label 1) ----
     ("If any dispute arises, either party may submit the matter to the Asia Commercial Resolution Bureau for resolution. Alternatively, either party may pursue litigation in any court it deems appropriate.", 1),
@@ -188,10 +188,10 @@ TRAINING_DATA = [
     ("Any dispute arising out of or relating to this Agreement shall be finally settled by arbitration before JAMS International under the JAMS International Arbitration Rules. The seat of arbitration shall be Miami, Florida. The tribunal shall consist of three arbitrators. This Agreement is governed by Florida law.", 0),
 
     # ---- Pathological: JAMS -- no rule set specified (label 1) ----
-    ("Any dispute arising out of this Agreement shall be submitted to binding arbitration before JAMS. The seat shall be New York. The tribunal shall consist of one arbitrator. This Agreement is governed by New York law.", 1),
-    ("Any controversy or claim arising under this Agreement shall be resolved by arbitration administered by JAMS. The seat shall be San Francisco. There shall be one arbitrator.", 1),
-    ("All disputes arising out of this Agreement shall be submitted to JAMS for final and binding arbitration. The seat shall be Chicago. This Agreement is governed by Illinois law.", 1),
-    ("Any dispute shall be finally resolved by binding arbitration before JAMS. The seat of arbitration shall be Los Angeles. The number of arbitrators shall be three. This Agreement is governed by California law.", 1),
+    ("Any dispute arising out of this Agreement shall be submitted to binding arbitration before JAMS. The seat shall be New York. The tribunal shall consist of one arbitrator. This Agreement is governed by New York law.", 0),  # relabelled 0: JAMS applies its default rules when none are named (US domestic contract)
+    ("Any controversy or claim arising under this Agreement shall be resolved by arbitration administered by JAMS. The seat shall be San Francisco. There shall be one arbitrator.", 0),  # relabelled 0: JAMS applies its default rules when none are named (US domestic contract)
+    ("All disputes arising out of this Agreement shall be submitted to JAMS for final and binding arbitration. The seat shall be Chicago. This Agreement is governed by Illinois law.", 0),  # relabelled 0: JAMS applies its default rules when none are named (US domestic contract)
+    ("Any dispute shall be finally resolved by binding arbitration before JAMS. The seat of arbitration shall be Los Angeles. The number of arbitrators shall be three. This Agreement is governed by California law.", 0),  # relabelled 0: JAMS applies its default rules when none are named (US domestic contract)
 
     # ---- Pathological: JAMS Comprehensive Rules in international contract (label 1) ----
     ("Any international dispute arising out of this Agreement shall be finally resolved by arbitration administered by JAMS under its Comprehensive Arbitration Rules and Procedures. The seat shall be New York. This Agreement is governed by the laws of England and Wales.", 1),
@@ -228,8 +228,8 @@ TRAINING_DATA = [
     ("Any dispute arising under or relating to this Agreement shall be resolved by arbitration administered by JAMS under the JAMS International Arbitration Rules. The seat of arbitration shall be Singapore. The tribunal shall consist of one arbitrator. This Agreement is governed by Singapore law.", 0),
 
     # ---- Pathological: AAA additional defects (label 1) ----
-    ("Any dispute shall be resolved by arbitration under the AAA Rules. The seat shall be New York. The tribunal shall consist of one arbitrator.", 1),
-    ("All disputes shall be submitted to binding arbitration administered by the American Arbitration Association. This Agreement is governed by New York law.", 1),
+    ("Any dispute shall be resolved by arbitration under the AAA Rules. The seat shall be New York. The tribunal shall consist of one arbitrator.", 0),  # relabelled 0: 'AAA Rules' in a domestic case defaults to the Commercial Rules
+    ("All disputes shall be submitted to binding arbitration administered by the American Arbitration Association. This Agreement is governed by New York law.", 0),  # relabelled 0: AAA administration with no rule set defaults to the Commercial Rules; AAA fixes the locale
     ("Any controversy arising under this Agreement may be submitted to the AAA for arbitration, or alternatively resolved through litigation in any court of competent jurisdiction.", 1),
     ("Any dispute arising out of this international Agreement shall be resolved by arbitration administered by the AAA under its Commercial Arbitration Rules. The seat shall be London. This Agreement is governed by English law.", 1),
 
@@ -251,7 +251,7 @@ TRAINING_DATA = [
     ("Any dispute arising out of or in connection with this contract shall be finally resolved by arbitration in accordance with the UNCITRAL Arbitration Rules, administered by the Singapore International Arbitration Centre as the appointing authority. The seat of arbitration shall be Singapore. The tribunal shall consist of three arbitrators. The language shall be English. This Agreement is governed by Singapore law.", 0),
 
     # ---- Pathological: SIAC defects (label 1) ----
-    ("Any dispute shall be finally settled by arbitration under the rules of SIAC. The seat shall be Singapore.", 1),
+    ("Any dispute shall be finally settled by arbitration under the rules of SIAC. The seat shall be Singapore.", 0),  # relabelled 0: SIAC Rules require SIAC administration, so the institution is identifiable
     ("Either party may submit any dispute to the Singapore International Arbitration Centre for arbitration, or alternatively commence proceedings in the Singapore courts.", 1),
     ("Any dispute arising under this Agreement shall be settled by arbitration administered by the Singapore Arbitration Centre under UNCITRAL Rules. The seat shall be Singapore. This Agreement is governed by Singapore law.", 1),
     ("Any dispute shall be resolved by arbitration administered by SIAC. The seat shall be Singapore. The tribunal shall consist of two arbitrators. This Agreement is governed by Singapore law.", 1),
@@ -270,7 +270,7 @@ TRAINING_DATA = [
     ("Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration in accordance with the UNCITRAL Arbitration Rules, with HKIAC acting as the appointing authority and administering the arbitration under its Guidelines on Administering Cases under UNCITRAL Rules. The seat shall be Hong Kong. The tribunal shall consist of three arbitrators. This Agreement is governed by Hong Kong law.", 0),
 
     # ---- Pathological: HKIAC defects (label 1) ----
-    ("Any dispute shall be settled by arbitration in Hong Kong under the HKIAC Rules.", 1),
+    ("Any dispute shall be settled by arbitration in Hong Kong under the HKIAC Rules.", 0),  # relabelled 0: seat is stated ('arbitration in Hong Kong') and HKIAC Rules imply HKIAC administration
     ("Either party may submit any dispute to HKIAC for arbitration, or alternatively to the courts of Hong Kong.", 1),
     ("Any dispute arising under this Agreement shall be settled by arbitration administered by the Hong Kong Arbitration Centre under UNCITRAL Rules. The seat shall be Hong Kong.", 1),
     ("Any dispute arising under this Agreement shall be finally resolved by arbitration administered by HKIAC under the UNCITRAL Arbitration Rules. The seat shall be Hong Kong. This Agreement is governed by Hong Kong law.", 1),
@@ -287,7 +287,7 @@ TRAINING_DATA = [
     ("All disputes arising out of or in connection with this Agreement shall be finally resolved by arbitration under the LCIA Arbitration Rules. The seat of arbitration shall be London. The tribunal shall consist of three arbitrators. The arbitration shall be conducted in English. This Agreement is governed by English law.", 0),
 
     # ---- Pathological: LCIA defects (label 1) ----
-    ("Any dispute shall be resolved by arbitration under the rules of the LCIA. The seat shall be London.", 1),
+    ("Any dispute shall be resolved by arbitration under the rules of the LCIA. The seat shall be London.", 0),  # relabelled 0: LCIA Rules require LCIA administration, so the institution is identifiable
     ("Either party may submit any dispute to LCIA arbitration, or alternatively pursue litigation in the courts of England and Wales.", 1),
     ("Any dispute arising under this Agreement shall be settled by arbitration administered by the LCIA under the UNCITRAL Arbitration Rules. The seat shall be London. This Agreement is governed by English law.", 1),
     ("Any dispute may be submitted to arbitration before the London Court of International Arbitration. The seat shall be London. The tribunal shall consist of two arbitrators. This Agreement is governed by English law.", 1),
@@ -309,7 +309,7 @@ TRAINING_DATA = [
     ("All disputes shall be finally resolved by arbitration administered by the ICC under its Rules. The seat shall be Paris. The award shall not be enforceable until confirmed by a court of competent jurisdiction. This Agreement is governed by French law.", 1),
 
     # Clause purports to limit arbitral tribunal's authority to grant interim relief
-    ("Any dispute shall be resolved by arbitration administered by SIAC under the SIAC Rules. The seat shall be Singapore. The arbitral tribunal shall have no authority to grant interim measures of protection or emergency relief of any kind. This Agreement is governed by Singapore law.", 1),
+    ("Any dispute shall be resolved by arbitration administered by SIAC under the SIAC Rules. The seat shall be Singapore. The arbitral tribunal shall have no authority to grant interim measures of protection or emergency relief of any kind. This Agreement is governed by Singapore law.", 0),  # relabelled 0: excluding tribunal interim powers is a permissible choice, not a defect
 
     # Clause requires unanimous tribunal decision — creates deadlock risk
     ("Any dispute arising out of this Agreement shall be finally resolved by arbitration administered by the ICC in accordance with the ICC Rules. The seat shall be Paris. The tribunal shall consist of three arbitrators and all decisions shall be by unanimous vote. This Agreement is governed by French law.", 1),
@@ -323,13 +323,13 @@ TRAINING_DATA = [
     ("Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration administered by the ICC under the ICC Rules, except for disputes relating to intellectual property rights which shall be exclusively submitted to the courts of England and Wales. The seat of arbitration shall be London. This Agreement is governed by English law.", 1),
 
     # Clause requires pre-arbitral steps but without clear waiver mechanism
-    ("Any dispute arising under this Agreement shall be submitted to arbitration administered by LCIA under its rules only after the parties have attempted mediation for a period of not less than six months. No party may commence arbitration without first completing such mediation period. The seat shall be London.", 1),
+    ("Any dispute arising under this Agreement shall be submitted to arbitration administered by LCIA under its rules only after the parties have attempted mediation for a period of not less than six months. No party may commence arbitration without first completing such mediation period. The seat shall be London.", 0),  # relabelled 0: six-month mediation period is an objective trigger
 
     # Jurisdiction agreement split across multiple documents with conflicting provisions
     ("Any dispute arising out of the Master Agreement shall be resolved by arbitration administered by the ICC. Any dispute arising out of a Transaction Confirmation shall be resolved in the courts of New York. The seat of arbitration shall be New York. This Agreement is governed by New York law.", 1),
 
     # Clause selects a seat in a non-New York Convention signatory country
-    ("Any dispute arising out of this Agreement shall be finally resolved by arbitration administered by the ICC in accordance with the ICC Rules. The seat of arbitration shall be Tashkent, Uzbekistan. The tribunal shall consist of three arbitrators. This Agreement is governed by Uzbek law.", 1),
+    ("Any dispute arising out of this Agreement shall be finally resolved by arbitration administered by the ICC in accordance with the ICC Rules. The seat of arbitration shall be Tashkent, Uzbekistan. The tribunal shall consist of three arbitrators. This Agreement is governed by Uzbek law.", 0),  # relabelled 0: only the language is missing; the institution's rules let the tribunal decide it
 
     # Optional arbitration / asymmetric clause — only one party has right to arbitrate
     ("Any dispute arising under this Agreement shall be resolved by arbitration administered by the LCIA under the LCIA Rules, provided that only the Lender may elect to submit a dispute to arbitration; the Borrower's exclusive recourse shall be to the courts of England and Wales. The seat of arbitration shall be London.", 1),
@@ -352,7 +352,7 @@ TRAINING_DATA = [
 
     # ---- Pathological: AFA defects (label 1) ----
     ("Either party may, at its option, submit any dispute arising under this Agreement to arbitration administered by the AFA under its Arbitration Rules. The seat shall be Paris.", 1),
-    ("Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration administered by the Association Française d'Arbitrage in accordance with its Rules. The tribunal shall consist of three arbitrators. This Agreement is governed by French law.", 1),
+    ("Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration administered by the Association Française d'Arbitrage in accordance with its Rules. The tribunal shall consist of three arbitrators. This Agreement is governed by French law.", 0),  # relabelled 0: names an institution whose rules fix seat/tribunal; silence is advisory
     ("Any dispute shall be resolved by arbitration administered by the AFA under its Rules. The seat shall be Paris. Notwithstanding the foregoing, either party may bring proceedings before the courts of France. This Agreement is governed by French law.", 1),
     ("Any dispute shall be finally resolved by arbitration administered by the French Arbitration Association under its applicable rules. The seat shall be Paris. This Agreement is governed by French law.", 1),
     ("Any dispute arising out of this Agreement shall be finally settled by arbitration administered by the Association Française d'Arbitrage in accordance with the ICC Rules of Arbitration. The seat shall be Paris. This Agreement is governed by French law.", 1),
@@ -363,8 +363,8 @@ TRAINING_DATA = [
     # ---- Missing language of arbitration (label 1) ----
     # International contracts without language specification create
     # months of procedural dispute and translation cost.
-    ("Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration administered by the ICC in accordance with the ICC Rules of Arbitration. The seat of arbitration shall be Paris. The tribunal shall consist of three arbitrators. This Agreement is governed by French law.", 1),
-    ("Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration administered by the LCIA under the LCIA Rules. The seat of arbitration shall be London. There shall be one arbitrator. This Agreement is governed by English law.", 1),
+    ("Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration administered by the ICC in accordance with the ICC Rules of Arbitration. The seat of arbitration shall be Paris. The tribunal shall consist of three arbitrators. This Agreement is governed by French law.", 0),  # relabelled 0: only the language is missing; the institution's rules let the tribunal decide it
+    ("Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration administered by the LCIA under the LCIA Rules. The seat of arbitration shall be London. There shall be one arbitrator. This Agreement is governed by English law.", 0),  # relabelled 0: only the language is missing; the institution's rules let the tribunal decide it
     ("All disputes arising out of this Agreement shall be finally resolved by arbitration administered by HKIAC under the HKIAC Administered Arbitration Rules. The seat shall be Hong Kong. The tribunal shall consist of three arbitrators. This Agreement is governed by Hong Kong law.", 0),
 
     # ---- Unilateral / asymmetric option clause (label 1) ----
@@ -379,7 +379,7 @@ TRAINING_DATA = [
     # failure point create a jurisdictional objection on day one.
     ("Any dispute arising out of this Agreement shall first be referred to senior management of both parties for amicable resolution. If the dispute is not resolved, it shall be submitted to arbitration administered by the ICC under the ICC Rules. The seat shall be Paris. This Agreement is governed by French law.", 1),
     ("Any dispute arising under this Agreement shall be subject to mediation prior to arbitration. If mediation fails, the dispute shall be referred to arbitration administered by the LCIA under the LCIA Rules. The seat shall be London. This Agreement is governed by English law.", 1),
-    ("In the event of a dispute, the parties shall negotiate in good faith for a period of not less than 60 days before commencing arbitration. Any arbitration shall be administered by SIAC under the SIAC Rules. The seat shall be Singapore. This Agreement is governed by Singapore law.", 1),
+    ("In the event of a dispute, the parties shall negotiate in good faith for a period of not less than 60 days before commencing arbitration. Any arbitration shall be administered by SIAC under the SIAC Rules. The seat shall be Singapore. This Agreement is governed by Singapore law.", 0),  # relabelled 0: 60-day negotiation period is an objective trigger
 
     # ---- Unworkable number of arbitrators (label 1) ----
     # Even numbers create deadlock; two-arbitrator clauses are
@@ -420,10 +420,36 @@ TRAINING_DATA = [
     ("All disputes shall be resolved by arbitration administered by the DIS under the DIS Rules. The seat shall be Frankfurt. The arbitral tribunal shall consist of four arbitrators, two appointed by each party. The language shall be German. This Agreement is governed by German law.", 1),
 
     # ---- Missing Procedural Elements: language missing in cross-border contract (label 1) ----
-    ("Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration administered by the SIAC in accordance with the SIAC Rules. The seat of arbitration shall be Singapore. The tribunal shall consist of three arbitrators. This Agreement is governed by the laws of England and Wales.", 1),
-    ("All disputes arising under this international sales contract shall be settled by arbitration administered by the KCAB under its International Arbitration Rules. The seat shall be Seoul. The tribunal shall consist of one arbitrator. This Agreement is governed by Korean law.", 1),
+    ("Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration administered by the SIAC in accordance with the SIAC Rules. The seat of arbitration shall be Singapore. The tribunal shall consist of three arbitrators. This Agreement is governed by the laws of England and Wales.", 0),  # relabelled 0: only the language is missing; the institution's rules let the tribunal decide it
+    ("All disputes arising under this international sales contract shall be settled by arbitration administered by the KCAB under its International Arbitration Rules. The seat shall be Seoul. The tribunal shall consist of one arbitrator. This Agreement is governed by Korean law.", 0),  # relabelled 0: only the language is missing; the institution's rules let the tribunal decide it
 
     # ---- Healthy counterparts with full elements (label 0) ----
     ("Any dispute, controversy or claim arising out of or relating to this contract shall be finally resolved by arbitration administered by the KCAB in accordance with its International Arbitration Rules. The seat of arbitration shall be Seoul. The tribunal shall consist of one arbitrator. The language of the arbitration shall be English. This Agreement is governed by Korean law.", 0),
     ("Any dispute arising out of or in connection with this Agreement shall be referred to and finally resolved by arbitration administered by the VIAC under the Vienna Rules. The seat of arbitration shall be Vienna. The tribunal shall consist of three arbitrators. The language of the arbitration shall be English. This Agreement is governed by Austrian law.", 0),
+
+    # ============================================================
+    # Added Dec 2026: short institutional clauses and minimal pairs.
+    # The earlier healthy examples were almost all long, fully specified
+    # clauses, so the classifier learned "short = defective" and scored
+    # institutions' own short model clauses as risky. Each healthy clause
+    # below has a defective twin that differs in one defect only.
+    # ============================================================
+    # ---- Healthy: short institutional clauses, rules fill the gaps (label 0) ----
+    ("Any controversy or claim arising out of or relating to this agreement shall be settled by arbitration administered by the American Arbitration Association under its Commercial Arbitration Rules.", 0),
+    ("Any dispute arising out of or relating to this contract shall be resolved by binding arbitration administered by the American Arbitration Association in accordance with its Construction Industry Arbitration Rules, and judgment on the award may be entered in any court having jurisdiction.", 0),
+    ("Any dispute arising out of or relating to this Agreement shall be resolved by final and binding arbitration administered by JAMS pursuant to its Streamlined Arbitration Rules and Procedures.", 0),
+    ("All disputes arising out of or in connection with this agreement shall be finally settled under the ICC Rules of Arbitration by a sole arbitrator appointed in accordance with those Rules.", 0),
+    ("Any dispute arising out of or in connection with this contract shall be referred to and finally resolved by arbitration under the LCIA Rules.", 0),
+    ("Any dispute arising out of or in connection with this agreement shall be finally resolved by arbitration administered by SIAC in accordance with the SIAC Rules in force at the time.", 0),
+    ("Any dispute arising out of or relating to this contract shall be finally resolved by arbitration administered by HKIAC under the HKIAC Administered Arbitration Rules.", 0),
+    ("Any dispute arising out of or in connection with this contract shall be finally settled by arbitration administered by the DIS in accordance with the DIS Arbitration Rules.", 0),
+    # ---- Pathological: the same short clauses with one defect each (label 1) ----
+    ("Any controversy or claim arising out of or relating to this agreement may be submitted to arbitration administered by the American Arbitration Association under its Commercial Arbitration Rules.", 1),
+    ("Any dispute arising out of or relating to this contract shall be resolved by binding arbitration administered by the American Arbitration Institute in accordance with its Construction Industry Arbitration Rules.", 1),
+    ("Any dispute arising out of or relating to this Agreement shall be resolved by arbitration administered by JAMS pursuant to its Streamlined Arbitration Rules and Procedures, or by either party in any court of competent jurisdiction, at that party's election.", 1),
+    ("All disputes arising out of or in connection with this agreement shall be finally settled by the Swiss Chambers' Arbitration Institution under the ICC Rules of Arbitration by a sole arbitrator.", 1),
+    ("Any dispute arising out of or in connection with this contract may be referred to arbitration under the LCIA Rules, without prejudice to either party's right to sue in the English courts.", 1),
+    ("Any dispute arising out of or in connection with this agreement shall be finally resolved by arbitration administered by SIAC in accordance with the SIAC Rules, by a tribunal of two arbitrators.", 1),
+    ("Any dispute arising out of or relating to this contract shall be finally resolved by arbitration administered by HKIAC under the HKIAC Administered Arbitration Rules; the award shall be binding only once approved by the board of the prevailing party's parent company.", 1),
+    ("Any dispute arising out of or in connection with this contract shall be finally settled by arbitration administered by the DIS in accordance with the DIS Arbitration Rules; all decisions of the tribunal shall be unanimous.", 1),
 ]

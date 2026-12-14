@@ -96,12 +96,12 @@ def main():
     clf = LogisticRegression(
         class_weight="balanced",
         max_iter=2000,
-        C=1.0,
+        C=10.0,  # chosen by nested cross-validation (grid 0.3-30), Dec 2026
         random_state=42,
     )
 
     # Stratified k-fold (not leave-one-out) since the combined dataset is
-    # large enough for a proper held-out fold structure (currently 303 clauses).
+    # large enough for a proper held-out fold structure (currently 334 clauses).
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     y_pred = cross_val_predict(clf, X, labels, cv=skf)
 

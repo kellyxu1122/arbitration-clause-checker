@@ -69,7 +69,8 @@ def test_rule_engine_accuracy_on_training_set():
     correct = 0
     for text, true_label in TRAINING_DATA_CN:
         result = analyze_clause_cn(text)
-        pred_label = 1 if result.flags else 0
+        # Advisory (low) notes alone do not make a clause defective.
+        pred_label = 1 if any(f.severity in ("high", "medium") for f in result.flags) else 0
         if pred_label == true_label:
             correct += 1
     accuracy = correct / len(TRAINING_DATA_CN)

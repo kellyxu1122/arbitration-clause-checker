@@ -54,13 +54,15 @@ class AnalysisResultCN:
 
     @property
     def risk_level(self) -> str:
-        score = self.risk_score
-        if score == 0:
-            return "低风险"
-        elif score <= 3:
+        """整体风险等级取决于最严重的问题：只有"建议改进"类提示的条款
+        （如机构示范条款）显示为低风险。"""
+        severities = {f.severity for f in self.flags}
+        if "high" in severities:
+            return "高风险"
+        elif "medium" in severities:
             return "中等风险"
         else:
-            return "高风险"
+            return "低风险"
 
 
 # ---------------------------------------------------------------------------
@@ -71,16 +73,20 @@ KNOWN_INSTITUTIONS_CN = [
     "中国国际经济贸易仲裁委员会", "贸仲", "贸仲委", "cietac",
     "中国国际经济贸易仲裁委员会上海分会", "中国国际经济贸易仲裁委员会华南分会",
     "中国国际经济贸易仲裁委员会南中国海仲裁中心", "中国国际经济贸易仲裁委员会西南分会",
-    "北京仲裁委员会", "北京国际仲裁中心", "北仲",
+    "中国国际经济贸易仲裁委员会香港仲裁中心", "贸仲香港仲裁中心",
+    "中国国际经济贸易仲裁委员会浙江分会", "中国国际经济贸易仲裁委员会湖北分会",
+    "中国国际经济贸易仲裁委员会福建分会", "中国国际经济贸易仲裁委员会天津国际经济金融仲裁中心",
+    "北京仲裁委员会", "北京国际仲裁中心", "北京国际仲裁院", "北仲",
     "上海国际仲裁中心", "上海国际经济贸易仲裁委员会", "上海仲裁委员会",
     "深圳国际仲裁院", "华南国际经济贸易仲裁委员会", "深国仲",
+    "深圳仲裁委员会", "粤港澳大湾区国际仲裁中心",
     "广州仲裁委员会", "广仲",
     "海南国际仲裁院", "海仲",
     "中国海事仲裁委员会", "海仲委",
     # 涉外常用机构
     "香港国际仲裁中心", "hkiac",
     "新加坡国际仲裁中心", "siac",
-    "国际商会", "国际商会仲裁院", "icc",
+    "国际商会", "国际商会仲裁院", "国际商会国际仲裁院", "icc",
     "伦敦国际仲裁院", "lcia",
     # 二三线城市仲裁委员会（中国仲裁协会成员机构）
     "武汉仲裁委员会", "武汉",
@@ -128,7 +134,6 @@ KNOWN_INSTITUTIONS_CN = [
 MULTI_INSTITUTION_CITIES = {
     "北京": ["北京仲裁委员会", "中国国际经济贸易仲裁委员会"],
     "上海": ["上海仲裁委员会", "上海国际经济贸易仲裁委员会", "上海国际仲裁中心"],
-    "深圳": ["深圳国际仲裁院", "深圳仲裁委员会"],
 }
 
 
@@ -171,7 +176,9 @@ def check_arbitration_litigation_both(text: str) -> List[FlagCN]:
         # "亦可以诉讼方式解决"
         r"仲裁.{0,25}亦可(以)?(以)?诉讼(方式)?(解决)?",
         # "也可向…法院起诉"——不带"申请仲裁"动词的前半句（如"可提交X仲裁委仲裁，也可向Y法院起诉"）
-        r"仲裁.{0,30}也可(以)?向[^。]{0,20}(人民法院|法院)起诉",
+        r"仲裁.{0,30}也可(以)?向[^。]{0,20}(人民法院|法院)(提起)?(诉讼|起诉)",
+        # "同时，双方均有权向…法院起诉"
+        r"仲裁[^。]{0,40}(均有权|有权|可以|可)[^。]{0,4}向[^。]{0,20}(人民法院|法院)(提起)?(诉讼|起诉)",
         # "亦可由…提起诉讼"
         r"仲裁.{0,25}亦可(以)?由[^。]{0,15}提起诉讼",
         # "保留向法院起诉的权利"——仲裁条款附加诉权保留
@@ -187,13 +194,9 @@ def check_arbitration_litigation_both(text: str) -> List[FlagCN]:
                 category="或裁或诉",
                 severity="high",
                 message=(
-                    "条款同时约定了仲裁与诉讼两种争议解决方式（'或裁或诉'）。"
-                    "根据《最高人民法院关于适用〈中华人民共和国仲裁法〉若干问题"
-                    "的解释》第七条，当事人约定争议可以向仲裁机构申请仲裁也可以"
-                    "向人民法院起诉的，仲裁协议无效（除非一方已申请仲裁、对方在"
-                    "法定异议期间内未提出异议）。这是中国法下后果最严重的条款瑕疵"
-                    "之一，与许多英美法域将类似表述解释为'存在歧义'不同，中国法"
-                    "直接认定此类条款无效。"
+                    "条款同时约定了仲裁和诉讼。依司法解释第七条，此类约定的仲裁协议无效，"
+                    "除非一方申请仲裁后，另一方未在首次开庭前提出异议。建议删除诉讼选项，"
+                    "只保留仲裁。"
                 ),
                 matched_text=m.group(0),
             ))
@@ -232,20 +235,36 @@ def check_only_rules_no_institution(text: str) -> List[FlagCN]:
         return flags
 
     # 检测是否仅提及"规则"而无明确管理机构
-    mentions_rules_only = re.search(r"(根据|依照|按照|适用).{0,20}仲裁规则", text)
+    mentions_rules_only = re.search(
+        r"(根据|依照|依据|按照|适用).{0,20}仲裁规则|(根据|依照|依据|按照|适用)[^。，]{0,20}规则[^。，]{0,6}仲裁", text
+    )
     if mentions_rules_only:
+        # 贸仲、北仲等国内机构的规则明文规定"约定适用本规则但未约定仲裁机构的，
+        # 视为同意提交本会仲裁"，按司法解释第四条但书能确定机构，风险较低
+        deeming_rules = re.search(r"(贸仲|中国国际经济贸易仲裁委员会|北仲|北京仲裁委员会|上海国际仲裁中心|深圳国际仲裁院)[^。，]{0,6}(仲裁)?规则", text)
+        if deeming_rules:
+            flags.append(FlagCN(
+                category="仅约定仲裁规则未约定机构",
+                severity="medium",
+                message=(
+                    "条款只约定了“%s”，没有写明由该机构仲裁。该机构的规则规定，约定适"
+                    "用其规则即视为提交该机构仲裁，依司法解释第四条一般可以确定机构，但仍"
+                    "可能引发管辖异议。建议写明“提交××仲裁委员会，按照其仲裁规则仲裁”"
+                    "。"
+                    % deeming_rules.group(0)
+                ),
+                matched_text=mentions_rules_only.group(0),
+            ))
+            return flags
         flags.append(FlagCN(
             category="仅约定仲裁规则未约定机构",
             severity="high",
             message=(
-                "条款仅约定了适用的仲裁规则（'%s'），但未明确约定由具体哪家"
-                "仲裁机构管理仲裁。根据仲裁法司法解释第四条，仲裁协议仅约定"
-                "纠纷适用的仲裁规则的，视为未约定仲裁机构，但当事人达成补充"
-                "协议或者按照约定的仲裁规则能够确定仲裁机构的除外。例如仅"
-                "约定'依照国际商会仲裁规则仲裁'而未写明'提交国际商会仲裁院"
-                "管理仲裁'，该条款可能被认定无效（参见相关法院判例，当事人"
-                "仅约定适用《国际商会仲裁规则》而未约定仲裁机构的，仲裁条款"
-                "被认定无效）。" % mentions_rules_only.group(0)
+                "条款只约定了仲裁规则（“%s”），没有约定仲裁机构。依司法解释第四条"
+                "，仅约定规则的视为未约定机构，除非能据此确定机构或另行达成补充协议。"
+                "最高人民法院曾认定“ICC Rules, Shanghai shal"
+                "l apply”无效（旭普林案）。建议写明具体仲裁机构。"
+                % mentions_rules_only.group(0)
             ),
             matched_text=mentions_rules_only.group(0),
         ))
@@ -269,11 +288,9 @@ def check_vague_institution_by_location(text: str) -> List[FlagCN]:
             category="条件性约定仲裁机构",
             severity="high",
             message=(
-                "条款约定以'%s'作为确定仲裁机构的依据。此类条件性约定因在"
-                "纠纷发生、实体审理之前无法确定哪一方构成'违约方'或'守约方'，"
-                "导致具体仲裁机构在订立合同时及仲裁启动前均无法确定。多地法院"
-                "（如(2020)鲁03民特207号、(2016)甘05民特1号等案例）已将此类"
-                "约定认定为仲裁机构约定不明确，仲裁条款无效。"
+                "条款以“%s”确定仲裁机构。谁是违约方或守约方要等案件审理后才能确定，因此签"
+                "约时和申请仲裁时都无法确定具体机构，属于约定不明确，存在仲裁协议无效"
+                "的风险。建议直接写明机构名称。"
                 % conditional_pattern.group(0)
             ),
             matched_text=conditional_pattern.group(0),
@@ -290,10 +307,9 @@ def check_vague_institution_by_location(text: str) -> List[FlagCN]:
                 category="地名+仲裁机构表述不明确",
                 severity="medium",
                 message=(
-                    "条款约定由'%s'的仲裁机构管辖，但%s存在多家仲裁机构（如%s），"
-                    "且条款未指明具体机构名称。根据仲裁法司法解释第六条，该地有"
-                    "两个以上仲裁机构的，当事人需协议选择其中之一，否则可能因"
-                    "约定不明确导致仲裁协议无效。"
+                    "条款约定由“%s”的仲裁机构仲裁，但%s有两家以上仲裁机构（如%s）"
+                    "。依司法解释第六条，当事人需协议选择其中一家，不能达成一致的，仲裁协"
+                    "议无效。建议写明机构全称。"
                     % (city, city, "、".join(institutions[:2]))
                 ),
                 matched_text=city_only_pattern.group(0),
@@ -305,26 +321,47 @@ def check_multiple_institutions(text: str) -> List[FlagCN]:
     """对应司法解释第5条：约定两个以上仲裁机构，且当事人不能就选择
     达成一致的，仲裁协议无效。"""
     flags = []
-    mentioned = [inst for inst in KNOWN_INSTITUTIONS_CN if inst in text]
     # 去重同一机构的不同别名（简单按机构全称分组，避免"贸仲"和"中国国际经济贸易仲裁委员会"被算作两个不同机构）
     canonical_groups = {
         "贸仲": ["中国国际经济贸易仲裁委员会", "贸仲", "贸仲委", "cietac"],
-        "北仲": ["北京仲裁委员会", "北京国际仲裁中心", "北仲"],
+        "北仲": ["北京仲裁委员会", "北京国际仲裁中心", "北京国际仲裁院", "北仲"],
         "上仲": ["上海仲裁委员会"],
         "上国仲": ["上海国际经济贸易仲裁委员会", "上海国际仲裁中心"],
-        "深国仲": ["深圳国际仲裁院", "华南国际经济贸易仲裁委员会", "深国仲"],
+        "深国仲": ["深圳国际仲裁院", "华南国际经济贸易仲裁委员会", "深国仲", "深圳仲裁委员会", "粤港澳大湾区国际仲裁中心"],
         "广仲": ["广州仲裁委员会", "广仲"],
         "海仲院": ["海南国际仲裁院", "海仲"],
         "hkiac": ["香港国际仲裁中心", "hkiac"],
         "siac": ["新加坡国际仲裁中心", "siac"],
-        "icc": ["国际商会", "国际商会仲裁院", "icc"],
+        "icc": ["国际商会", "国际商会仲裁院", "国际商会国际仲裁院", "icc"],
         "lcia": ["伦敦国际仲裁院", "lcia"],
     }
-    distinct_institutions = set()
-    for canonical, aliases in canonical_groups.items():
-        if any(a in text for a in aliases):
-            distinct_institutions.add(canonical)
+    # 简称可能是其他机构全称的一部分（"上海仲裁委员会"含"海仲"，
+    # "湖北仲裁委员会"含"北仲"），匹配简称前先去掉全称。
+    stripped = text
+    for full in sorted({a for v in canonical_groups.values() for a in v if len(a) > 3}, key=len, reverse=True):
+        stripped = stripped.replace(full, "〔%s〕" % full)
+    stripped = re.sub(r"[\u4e00-\u9fa5]+仲裁委员会", "〔〕", stripped)
+    # Full names for display; listed in a fixed order.
+    display_names = {
+        "贸仲": "中国国际经济贸易仲裁委员会", "北仲": "北京仲裁委员会", "上仲": "上海仲裁委员会",
+        "上国仲": "上海国际仲裁中心", "深国仲": "深圳国际仲裁院", "广仲": "广州仲裁委员会",
+        "海仲院": "海南国际仲裁院", "hkiac": "香港国际仲裁中心", "siac": "新加坡国际仲裁中心",
+        "icc": "国际商会国际仲裁院", "lcia": "伦敦国际仲裁院",
+    }
+    distinct_institutions = [
+        display_names[canonical] for canonical, aliases in canonical_groups.items()
+        if any((a in text) if len(a) > 3 else (a in stripped) for a in aliases)
+    ]
 
+    # Names outside the list above still count: "甲仲裁委员会或乙仲裁委员会".
+    joined = re.search(
+        r"([\u4e00-\u9fa5]{2,20}?(?:仲裁委员会|仲裁中心|仲裁院))(?:或者|或|、)([\u4e00-\u9fa5]{2,20}?(?:仲裁委员会|仲裁中心|仲裁院))",
+        text,
+    )
+    if joined and len(distinct_institutions) < 2:
+        names = [re.sub(r"^(均应|均可|可以|应当|均|应|可)?(提交给|提交|提请|交由|递交|由|向)", "", n) for n in joined.groups()]
+        if names[0] != names[1]:
+            distinct_institutions = list(dict.fromkeys(distinct_institutions + names))
     if len(distinct_institutions) >= 2:
         has_selection_mechanism = re.search(
             r"(协议选择|由申请人选择|由提起仲裁一方选择|任择其一)", text
@@ -334,10 +371,8 @@ def check_multiple_institutions(text: str) -> List[FlagCN]:
                 category="约定两个以上仲裁机构",
                 severity="high",
                 message=(
-                    "条款中出现了%d个不同的仲裁机构（%s），且未约定明确的选择"
-                    "机制。根据仲裁法司法解释第五条，仲裁协议约定两个以上仲裁"
-                    "机构的，当事人可以协议选择其中一个申请仲裁；当事人不能就"
-                    "仲裁机构选择达成一致的，仲裁协议无效。"
+                    "条款出现了%d个仲裁机构（%s），没有约定如何选择。依司法解释第五条"
+                    "，当事人不能就选择哪一家达成一致的，仲裁协议无效。建议只保留一家。"
                     % (len(distinct_institutions), "、".join(distinct_institutions))
                 ),
             ))
@@ -360,17 +395,32 @@ def check_institution_name_typo(text: str) -> List[FlagCN]:
         r"([\u4e00-\u9fa5]{2,20}(仲裁委员会|仲裁中心|仲裁院|仲裁庭|仲裁局|仲裁联合会|仲裁协会|仲裁总会|仲裁机构))", text
     )
     # 跳过"当地/对方/守约方/违约方所在地仲裁委员会"这类条件性/泛指表述
-    skip_prefixes = ("当地", "对方", "守约方", "违约方", "原告", "被告")
+    skip_prefixes = ("当地", "对方", "守约方", "违约方", "原告", "被告", "具体", "届时")
+    # 以区域、行业或"国际/全国"等词命名的"仲裁委员会"并非依法以设区的市命名的
+    # 仲裁委员会（仲裁法第十三条），名称库中又找不到时需提示核实
+    non_city_words = ("华中", "华东", "华北", "华南", "华西", "西南", "西北", "东北", "中部", "长三角",
+                      "珠三角", "经贸", "商事", "贸易", "中华", "全国", "亚太", "环球", "国际", "联合")
+    # 境外并无名为"XX仲裁委员会"的常设机构，常是对香港国际仲裁中心等机构的误写
+    foreign_places = ("香港", "新加坡", "伦敦", "纽约", "巴黎", "日内瓦", "斯德哥尔摩", "首尔", "东京", "澳门")
     # 合法后缀：带这些后缀的标准机构名不触发告警
     standard_suffixes = ("仲裁委员会", "仲裁中心", "仲裁院")
     # 可疑后缀：这些后缀不是正式机构类型，高度可能是虚构机构
     suspicious_suffixes = ("仲裁联合会", "仲裁协会", "仲裁总会", "仲裁局")
 
     for m in candidates:
-        name = m.group(1)
+        # "甲仲裁委员会或乙仲裁委员会" is two names; judge the last one here
+        # (two institutions are handled by check_multiple_institutions).
+        name = re.split(r"或者|或|和|及|与|、", m.group(1))[-1]
+        name = re.sub(r"^(均应|均可|可以|应当|均|应|可)?(提交给|提交|提请|交由|递交|由|向|将争议提交)", "", name)
         suffix = m.group(2)
+        if len(name) <= len(suffix):
+            continue
 
         if any(name.startswith(p) for p in skip_prefixes) or "当地" in name:
+            continue
+        # "由武汉市仲裁机构仲裁"：该地只有一家仲裁机构时，依司法解释第六条视为
+        # 约定了该机构，不属于名称无法识别（多机构城市由另一条规则处理）
+        if suffix == "仲裁机构" and re.match(r"^(由|提交|向)?[\u4e00-\u9fa5]{2,4}?(市)?(的)?仲裁机构$", name):
             continue
 
         # 可疑后缀直接报警（这类机构类型在中国官方认可机构中不存在）
@@ -379,11 +429,10 @@ def check_institution_name_typo(text: str) -> List[FlagCN]:
                 category="仲裁机构名称无法识别",
                 severity="medium",
                 message=(
-                    "条款中提及的'%s'所用机构类型名称（'%s'）不属于中国法定"
-                    "仲裁机构类型。中国法定仲裁机构名称通常以'仲裁委员会'、"
-                    "'仲裁中心'或'仲裁院'结尾，经国务院有关主管部门或省、"
-                    "自治区、直辖市人民政府登记注册。建议核实该机构是否为"
-                    "依法登记的仲裁机构，否则仲裁条款存在无效风险。" % (name, suffix)
+                    "“%s”的名称（“%s”）不是中国仲裁机构通常使用的名称，中国仲裁机"
+                    "构一般称“仲裁委员会”“仲裁中心”或“仲裁院”。建议核实该机构是否依"
+                    "法登记，并写明准确全称。"
+                    % (name, suffix)
                 ),
                 matched_text=name,
             ))
@@ -397,7 +446,25 @@ def check_institution_name_typo(text: str) -> List[FlagCN]:
         )
         # 额外豁免：符合"XX仲裁委员会"标准格式（城市名+仲裁委员会）
         # 中国所有正式仲裁机构均可以此格式命名，不要求逐一列举
-        if not recognized and suffix == "仲裁委员会":
+        prefix = name[: -len(suffix)]
+        if any(prefix.startswith(fp) for fp in foreign_places) and suffix == "仲裁委员会":
+            flags.append(FlagCN(
+                category="仲裁机构名称不准确",
+                severity="medium",
+                message=(
+                    "境外没有名为“%s”的常设仲裁机构，通常的名称是“国际仲裁中心”，如"
+                    "香港国际仲裁中心。依司法解释第三条，名称不准确但能确定具体机构的仍然"
+                    "有效，能否确定由法院判断。建议改为准确全称。"
+                    % name
+                ),
+                matched_text=name,
+            ))
+            continue
+        if recognized and any(w in prefix for w in non_city_words) and not any(
+            name == known or name in known for known in KNOWN_INSTITUTIONS_CN
+        ):
+            recognized = False  # 字面相似（如"华中经贸"与"经济贸易"）不足以确定具体机构
+        if not recognized and suffix == "仲裁委员会" and not any(w in prefix for w in non_city_words):
             recognized = True  # 按司法解释第3条容错原则，能确定城市即视为可识别
 
         if not recognized:
@@ -405,11 +472,10 @@ def check_institution_name_typo(text: str) -> List[FlagCN]:
                 category="仲裁机构名称无法识别",
                 severity="medium",
                 message=(
-                    "条款中提及的'%s'未能匹配任何已知仲裁机构名称。根据仲裁法"
-                    "司法解释第三条，名称不准确但能确定具体仲裁机构的，仍视为"
-                    "选定了该机构；但若名称偏差过大导致无法确定具体指向哪一"
-                    "机构，仲裁条款存在被认定无效的风险。建议核实该机构的"
-                    "准确法定名称。" % name
+                    "“%s”与已知仲裁机构的名称都不匹配。依司法解释第三条，名称不准确但"
+                    "能确定具体机构的仍然有效；无法确定的，仲裁协议可能无效。建议核实并写"
+                    "明准确全称。"
+                    % name
                 ),
                 matched_text=name,
             ))
@@ -426,7 +492,12 @@ def _name_overlap(a: str, b: str) -> float:
 
 def check_missing_seat_or_language(text: str) -> List[FlagCN]:
     """涉外仲裁中，仲裁地（影响程序法适用）和仲裁语言常被忽略，
-    尤其在中国企业自行起草的英文/双语合同中较为常见。"""
+    尤其在中国企业自行起草的英文/双语合同中较为常见。
+
+    已明确指定具体仲裁机构的条款（如贸仲、北仲示范条款），未约定仲裁地
+    不影响条款效力：国内仲裁实践中通常以该机构所在地为仲裁地；涉外仲裁
+    依2026年3月1日施行的新《仲裁法》第八十一条，按约定的仲裁规则确定，
+    规则没有规定的由仲裁庭确定。此时仅作"建议改进"提示。"""
     flags = []
     has_arbitration = re.search(r"仲裁", text)
     has_seat = re.search(
@@ -434,16 +505,35 @@ def check_missing_seat_or_language(text: str) -> List[FlagCN]:
         text,
     )
     if has_arbitration and not has_seat:
-        flags.append(FlagCN(
-            category="未约定仲裁地",
-            severity="medium",
-            message=(
-                "条款未明确约定仲裁地。仲裁地决定了仲裁程序法的适用以及"
-                "法院对仲裁的监督管辖权归属，在涉外仲裁中尤为重要（仲裁地"
-                "与开庭地、机构所在地可以不同）。建议明确约定，例如"
-                "'仲裁地为北京'。"
-            ),
-        ))
+        names_specific_institution = any(
+            inst in text for inst in KNOWN_INSTITUTIONS_CN
+            if any(s in inst for s in ("仲裁委员会", "仲裁中心", "仲裁院"))
+        )
+        # "由厦门市仲裁机构仲裁"：该地只有一家机构时视为约定了该机构（司法解释第六条）
+        city_institution = re.search(r"(?:由|提交|向|交由)([\u4e00-\u9fa5]{2,4}?)市?的?仲裁(机构|委员会)", text)
+        if city_institution and city_institution.group(1) not in MULTI_INSTITUTION_CITIES \
+                and city_institution.group(1) in KNOWN_INSTITUTIONS_CN:
+            names_specific_institution = True
+        if names_specific_institution:
+            flags.append(FlagCN(
+                category="未约定仲裁地",
+                severity="low",
+                message=(
+                    "条款没有约定仲裁地。条款已指定具体仲裁机构，因此仍可执行：国内仲裁通"
+                    "常以机构所在地为仲裁地；涉外仲裁依《仲裁法》第八十一条，按仲裁规则确"
+                    "定，规则没有规定的由仲裁庭确定。涉外合同建议写明，如“仲裁地为北京”"
+                    "。"
+                ),
+            ))
+        else:
+            flags.append(FlagCN(
+                category="未约定仲裁地",
+                severity="medium",
+                message=(
+                    "条款没有约定仲裁地，也没有指定可以据以确定仲裁地的仲裁机构。仲裁地决"
+                    "定适用的程序法和由哪个法院监督仲裁。建议写明，如“仲裁地为北京”。"
+                ),
+            ))
     return flags
 
 
@@ -460,11 +550,149 @@ def check_scope_ambiguity(text: str) -> List[FlagCN]:
             category="争议范围表述模糊",
             severity="low",
             message=(
-                "条款未使用标准的概括性范围表述（如'因本合同发生的一切"
-                "争议'）。范围表述过窄或模糊，可能导致一方主张特定争议"
-                "不在仲裁协议约定范围内，从而引发管辖权异议。"
+                "条款没有使用常见的概括性表述，如“因本合同引起的或与本合同有关的任何"
+                "争议”。范围不清时，一方可能主张某项争议不在仲裁范围内。"
             ),
         ))
+    return flags
+
+
+def check_institution_left_open(text: str) -> List[FlagCN]:
+    """仲裁法第二十七条、第二十九条：仲裁协议应当有选定的仲裁委员会；对仲裁
+    委员会没有约定或者约定不明确的，当事人可以补充协议，达不成补充协议的，
+    仲裁协议无效。"""
+    m = re.search(
+        r"(仲裁机构|仲裁委员会)[^。]{0,15}(另行|届时|再行|事后)[^。]{0,4}(协商|约定|签订|确定|商定)"
+        r"|(具体|届时)[^。]{0,4}仲裁机构[^。]{0,10}(另行|协商|约定|确定)",
+        text,
+    )
+    if not m:
+        return []
+    return [FlagCN(
+        category="未约定仲裁机构",
+        severity="high",
+        message=(
+            "条款同意仲裁，但仲裁机构留待以后约定。依《仲裁法》第二十七条、第二十"
+            "九条，仲裁协议应当有选定的仲裁机构，达不成补充协议的，仲裁协议无效。"
+            "建议签约时写明机构。"
+        ),
+        matched_text=m.group(0),
+    )]
+
+
+def check_narrow_scope(text: str) -> List[FlagCN]:
+    """仲裁范围只覆盖某一类事项（如价款、质量、交货期）时，其他争议不在
+    仲裁协议范围内，需另行诉讼，同一合同的纠纷可能被拆分到两个程序。"""
+    m = re.search(
+        r"关于[^。，]{0,12}(价款|货款|付款|支付|质量|交货|交付|工期|保修|结算)[^。，]{0,8}(争议|纠纷|异议)"
+        r"|(如|若)?对[^。，]{0,10}(质量|价款|货款|交货|结算)[^。，]{0,6}(异议|争议|纠纷)"
+        r"|(价款|货款|付款|质量|交货|结算)(支付)?(争议|纠纷)",
+        text,
+    )
+    if not m:
+        return []
+    return [FlagCN(
+        category="争议范围过窄",
+        severity="medium",
+        message=(
+            "条款只把“%s”交付仲裁。其他争议，如合同效力、解除和违约赔偿，不在"
+            "仲裁范围内，可能要另行诉讼。建议改为“因本合同引起的或与本合同有关的"
+            "任何争议”。"
+            % m.group(0)
+        ),
+        matched_text=m.group(0),
+    )]
+
+
+def check_award_and_tribunal_terms(text: str) -> List[FlagCN]:
+    """违反一裁终局、仲裁庭组成或仲裁独立性的约定，可能导致条款部分无效
+    或裁决被撤销、不予执行。"""
+    flags = []
+    if not re.search(r"仲裁", text):
+        return flags
+    m = re.search(r"(上诉|重新审理|再审|复议)", text)
+    if m and re.search(r"裁决", text):
+        flags.append(FlagCN(
+            category="违反一裁终局",
+            severity="high",
+            message=(
+                "条款允许对裁决上诉、复议或重新审理。《仲裁法》第十条规定仲裁实行一裁"
+                "终局，此类约定无效。法院对裁决的监督仅限于撤销和不予执行程序。"
+            ),
+            matched_text=m.group(0),
+        ))
+    m = re.search(r"裁决[^。]{0,20}(须|需|应|应当)?经[^。]{0,20}(核准|批准|审核|确认|同意)[^。]{0,8}(后|方)", text)
+    if m:
+        flags.append(FlagCN(
+            category="裁决生效附加条件",
+            severity="high",
+            message=(
+                "条款要求裁决经第三方核准后才生效。依《仲裁法》第七十条，裁决书自作出"
+                "之日起发生法律效力，此类约定与法律规定不符，可能引发裁决效力争议。"
+            ),
+            matched_text=m.group(0),
+        ))
+    m = re.search(r"仲裁员[^。]{0,8}(由|经)[^。]{0,10}(政府|主管部门|行政机关|主管机关)[^。]{0,6}(指定|任命|选定)", text)
+    if m:
+        flags.append(FlagCN(
+            category="仲裁庭组成违反法定程序",
+            severity="high",
+            message=(
+                "条款约定仲裁员由行政机关指定。《仲裁法》第九条规定仲裁不受行政机关干"
+                "涉；按此组成的仲裁庭作出的裁决，可能依第七十一条以仲裁庭组成违反法定"
+                "程序被撤销。"
+            ),
+            matched_text=m.group(0),
+        ))
+    m = re.search(r"(两|二|2|四|4)\s*名仲裁员", text)
+    if m:
+        flags.append(FlagCN(
+            category="仲裁庭人数为偶数",
+            severity="medium",
+            message=(
+                "条款约定偶数名仲裁员。《仲裁法》第四十二条规定仲裁庭由三名或一名仲裁"
+                "员组成，偶数仲裁庭还可能因意见相持无法作出裁决。建议约定一名或三名。"
+            ),
+            matched_text=m.group(0),
+        ))
+    m = re.search(r"(\d+)\s*(日|天)内[^。]{0,6}(作出|做出)?裁决|裁决[^。]{0,10}(\d+)\s*(日|天)内", text)
+    if m:
+        days = int(m.group(1) or m.group(4))
+        if days <= 90:
+            flags.append(FlagCN(
+                category="裁决期限过短",
+                severity="medium",
+                message=(
+                    "条款要求在%d日内作出裁决，短于主要仲裁机构规则通常的审理期限。超期"
+                    "作出的裁决可能被以违反约定程序为由申请撤销。建议适用仲裁规则规定的期"
+                    "限。"
+                    % days
+                ),
+                matched_text=m.group(0),
+            ))
+    m = re.search(r"(除|但)[^。]{0,25}(纠纷|争议)[^。]{0,4}(外|除外|应|须|由)[^。]{0,15}(法院|诉讼)?", text)
+    if m and ("法院" in m.group(0) or "外" in m.group(0)):
+        if re.search(r"仲裁协议(的)?效力", m.group(0)):
+            flags.append(FlagCN(
+                category="仲裁协议效力争议交由法院",
+                severity="low",
+                message=(
+                    "条款约定仲裁协议效力争议由法院决定。《仲裁法》第三十一条允许当事人请"
+                    "求法院裁定，此约定有效，但效力问题须先经法院程序，可能延缓仲裁。"
+                ),
+                matched_text=m.group(0),
+            ))
+        else:
+            flags.append(FlagCN(
+                category="部分争议排除在仲裁之外",
+                severity="medium",
+                message=(
+                    "条款把部分争议排除在仲裁之外。此类约定有效，但一项纠纷同时涉及两类事"
+                    "项时，容易先就管辖发生争议，甚至仲裁和诉讼并行。建议明确排除范围及混"
+                    "合争议的处理方式。"
+                ),
+                matched_text=m.group(0),
+            ))
     return flags
 
 
@@ -476,6 +704,9 @@ ALL_CHECKS_CN = [
     check_institution_name_typo,
     check_missing_seat_or_language,
     check_scope_ambiguity,
+    check_institution_left_open,
+    check_narrow_scope,
+    check_award_and_tribunal_terms,
 ]
 
 

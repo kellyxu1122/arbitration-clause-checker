@@ -1,9 +1,11 @@
 # Arbitration Clause Checker
 
-Most jurisdictional challenges in international arbitration don't stem from complex legal
-disputes; they trace back to flawed drafting. An inverted typo in an institution's name,
-ambiguous "may" vs. "shall" language, or a single "or" can tie up a cross-border
-transaction in years of jurisdictional fights.
+Many jurisdictional challenges in international arbitration trace back to flawed
+drafting. A wrong word in an institution's name, "may" where "shall" was meant, or a
+single "or" can tie up a cross-border transaction in years of jurisdictional fights.
+
+**Live demo:** https://kellyxu1122.github.io/my-website/clause-checker/ (runs entirely
+in the browser).
 
 This tool systematizes the pattern recognition required to catch these flaws before
 execution. It deploys two separate, hardcoded rule engines: one mapped to major
@@ -20,8 +22,8 @@ confidence, not coverage.
 
 ## Background
 
-I worked as an arbitration case secretary for three years before moving into data
-science. A large share of the jurisdictional fights I administered started with a badly
+I worked as a case secretary at the Harbin Arbitration Commission, then as a legal
+product engineer on CIETAC's case management system. A large share of the jurisdictional fights I administered started with a badly
 drafted clause, not a hard legal question. This project turns that pattern recognition
 into code.
 
@@ -53,13 +55,13 @@ law and statute.
 
 ```
                     ┌─────────────────────┐
-   English clause → │   detector.py        │ → 14 EN-specific checks
+   English clause → │   detector.py        │ → 19 EN-specific checks
                     └─────────────────────┘   (ICC, AAA, LCIA, SIAC,
                                                JAMS institutional rules
                                                & Redfern & Hunter guidance)
 
                     ┌─────────────────────┐
-   Chinese clause → │   detector_cn.py     │ → 7 CN-specific checks
+   Chinese clause → │   detector_cn.py     │ → 10 CN-specific checks
                     └─────────────────────┘   (PRC Arbitration Law &
                                                2006 Judicial Interpretation,
                                                Arts. 3–7)
@@ -84,52 +86,78 @@ statutory framework:
 
 | Category | Legal Basis | Risk Level |
 |:---|:---|:---|
-| **或裁或诉** (Arbitration-or-litigation clause) | Art. 7, 2006 Interpretation | **Fatal** — void under PRC law |
-| **仅约定仲裁规则未约定机构** (Rules cited, no institution named) | Art. 4, 2006 Interpretation | **High** — requires subsequent agreement to cure |
-| **条件性约定仲裁机构** (Conditional institution, e.g. "违约方所在地仲裁委员会") | Art. 6 & Supreme Court Guiding Cases | **High** — jurisdictional uncertainty at commencement |
-| **约定两个以上仲裁机构** (Two or more institutions named) | Art. 5, 2006 Interpretation | **High** — void if parties cannot agree on choice |
-| **仲裁机构名称无法识别** (Unrecognized institution name) | Art. 3, 2006 Interpretation | **Medium** — saved where institution is identifiable by intent |
-| **未约定仲裁地** (Missing seat of arbitration) | Drafting best practice | **Medium** — leaves procedural law undetermined |
-| **争议范围表述模糊** (Vague scope of disputes) | Drafting best practice | **Advisory** — risk of partial jurisdictional challenge |
+| **或裁或诉** (Arbitration-or-litigation clause) | Art. 7, 2006 Interpretation | **High**: void under PRC law |
+| **仅约定仲裁规则未约定机构** (Rules cited, no institution named) | Art. 4, 2006 Interpretation; *Zueblin* ([2003]民四他字第23号) | **High**; **Medium** where the chosen rules themselves designate the institution (CIETAC, BAC) |
+| **条件性约定仲裁机构** (e.g. "违约方所在地仲裁委员会") | Art. 6 and reported cases | **High** |
+| **约定两个以上仲裁机构** (Two or more institutions named) | Art. 5, 2006 Interpretation | **High** |
+| **未约定仲裁机构** (Institution left to later agreement) | Arts. 27 and 29, Arbitration Law (2025 revision) | **High** |
+| **违反一裁终局 / 裁决生效附加条件 / 行政机关指定仲裁员** | Arts. 9, 10, 70, 71, Arbitration Law (2025 revision) | **High** |
+| **仲裁机构名称无法识别 / 不准确** | Art. 3, 2006 Interpretation | **Medium**: saved where the institution is identifiable |
+| **争议范围过窄 / 部分争议排除 / 偶数仲裁庭 / 裁决期限过短** | Art. 42, Arbitration Law (2025 revision); drafting practice | **Medium** |
+| **未约定仲裁地** (Missing seat) | New Arbitration Law art. 81 (in force 1 March 2026) | **Low** with a named institution; **Medium** otherwise |
+| **争议范围表述模糊** (Informal scope wording) | Drafting practice | **Advisory** |
 
-> **Note.** The Chinese engine follows the 2006 Judicial Interpretation, which still
-> governs most contracts in force today. The revised PRC Arbitration Law relaxes some
-> of these rules, notably around institution-name formalism. Updating `detector_cn.py`
-> for the new statute is on the roadmap.
+> **Note.** The engine applies the 2006 Judicial Interpretation together with the
+> revised PRC Arbitration Law in force from 1 March 2026, which introduces the seat of
+> arbitration for foreign-related cases and fills a missing seat from the chosen rules.
 
 ## English Rule Engine: Check Categories
 
-`detector.py` covers 14 checks organized into five categories:
+`detector.py` covers 19 checks organized into five categories:
 
-**Consent & Jurisdiction Conflict (2):** ambiguous "may" vs. "shall" language;
-arbitration and litigation both permitted without exclusivity.
+**Consent & Jurisdiction Conflict:** ambiguous "may" vs. "shall" language;
+arbitration made conditional on a later agreement; arbitration and litigation both
+permitted; disputes carved out to the courts; institution named but arbitration never
+stated.
 
-**Institutional Designation (2):** unrecognized institution name; named institution
-and cited rules conflict (e.g. SIAC named but UNCITRAL Rules cited; AFA named but ICC
-Rules cited).
+**Institutional Designation:** unrecognized institution name; named institution and
+cited rules conflict (e.g. SIAC administering the ICC Rules, as in *Insigma v Alstom*;
+the ICC asked to administer the UNCITRAL Rules); a mainland China seat with rules but
+no institution (*Zueblin*).
 
-**Defective Rule Selection (3):** institutional rules not specified; domestic rules
-incorrectly applied to international contract (JAMS Comprehensive; AAA Commercial).
+**Defective Rule Selection:** institutional rules not specified; domestic rules
+(JAMS Comprehensive, AAA Commercial) in a cross-border contract.
 
-**Missing Procedural Elements (5):** missing seat of arbitration; missing governing
-law; vague or narrow scope of disputes; number of arbitrators not specified; language
-of arbitration not specified.
+**Missing Procedural Elements:** seat, governing law, scope, number of arbitrators,
+language. A missing seat is serious only in ad hoc clauses; under a named institution
+its rules fill the gap, so the point is advisory.
 
-**Structural Defects (2):** unilateral option clause (asymmetric forum selection);
-multi-tier clause without a defined trigger mechanism for the pre-arbitral step.
+**Structural Defects:** unilateral option clause; multi-tier clause without a defined
+trigger; even-numbered tribunal; one party appointing the tribunal; appeal on the
+merits; conditional finality; unanimity; unrealistic award deadline; contractual time
+bar.
 
 ## Datasets and Results
 
-| Dataset | Size | Rule Engine Accuracy | ML Classifier (CV) |
-|:---|:---|:---|:---|
-| English (`training_data_en.py`) | 221 clauses (76 valid / 145 defective) | 86.0%¹ | 94.1% (5-fold CV) |
-| Chinese (`training_data_cn.py`) | 113 clauses (34 valid / 79 defective) | 98.2% | 93.8% (5-fold CV) |
-| **Combined bilingual** | **334 clauses** | — | **94.0% overall** (94.1% EN / 93.8% CN) |
+Labels follow one written test, set out in [`LABELING.md`](LABELING.md): a clause is
+defective if the defect can invalidate it or realistically lead to a jurisdictional
+fight. Gaps that the chosen institution's rules fill (seat, language, tribunal size)
+are advisory, not defects.
 
-¹ Measured on high/medium severity flags only. Four checks (missing language,
-unworkable tribunal size, multi-tier trigger, unilateral option) were added after the
-original training set was built; the low-severity missing-language check produces known
-false positives on older examples that pre-date it.
+| Dataset | Size | ML Classifier |
+|:---|:---|:---|
+| English (`training_data_en.py`) | 237 clauses (119 sound / 118 defective) | 90.2% |
+| Chinese (`training_data_cn.py`) | 123 clauses (51 sound / 72 defective) | 86.7% |
+| **Combined** | **360 clauses** | **89.0%** (nested 5-fold CV, 5 repeats) |
+
+**Held-out benchmark** (`benchmark_clauses.py`, 51 clauses: published model clauses and
+fact patterns from reported cases, labelled before the rules were run on them):
+
+| | Rule engine, first blind run | Rule engine, after fixing the gaps it exposed | ML classifier |
+|:---|:---|:---|:---|
+| English | 24/30 (80%) | 29/31 (94%) | 27/31 (87%) |
+| Chinese | 17/21 (81%) | 20/20 (100%) | 18/20 (90%) |
+
+The first blind run is the honest estimate of how the rules generalise. The rule
+engines agree with every label in the training sets, but that is expected: the rules
+were written while looking at those clauses, so it is not an accuracy figure. The two
+remaining English misses need world knowledge (an "ICC of Zurich"; arbitrator
+qualifications nobody could meet).
+
+The classifier is a bag-of-words model. It is good at spotting wording that resembles
+defective examples, but it cannot reliably see a one-word defect such as "may" in an
+otherwise standard clause. The rule engines give the verdict; the classifier is a
+second signal.
 
 ### Key Findings
 
@@ -151,14 +179,17 @@ tests.
 - `detector.py` / `detector_cn.py` — The two independent rule engines.
 - `training_data_en.py` / `training_data_cn.py` — Labeled datasets for each language
   (hand-constructed from institutional model clauses and published judicial decisions).
-- `sample_clauses.py` / `sample_clauses_cn.py` — Curated samples used in the
-  Streamlit demo dropdown.
+- `sample_clauses.py` — Sample English clauses used by the tests.
 - `train_classifier_bilingual.py` — Trains the unified EN+CN classifier; produces
   `clause_classifier_bilingual.joblib`.
 - `app.py` — Bilingual Streamlit interface: language auto-detection, rule-engine
   routing, and side-by-side ML/rule-engine output.
-- `test_detector.py` / `test_detector_cn.py` — 17 unit and regression tests, including
-  accuracy floors that fail the build if either rule engine drops below threshold.
+- `benchmark_clauses.py` / `eval_benchmark.py` — Held-out benchmark and its scorer.
+- `LABELING.md` — Labelling guideline and the December 2026 relabelling log.
+- `export_model_json.py` — Exports the trained model for the browser version.
+- `test_detector.py` / `test_detector_cn.py` / `test_model_clauses.py` — 27 unit and
+  regression tests, including institutions' own model clauses (which must not be
+  flagged as defective) and an accuracy floor on the held-out benchmark.
 
 ## Running the Tool
 
@@ -175,7 +206,8 @@ streamlit run app.py
 Run the test suite:
 
 ```bash
-python3 -m pytest test_detector.py test_detector_cn.py -v
+python3 -m pytest -v
+python3 eval_benchmark.py   # score rules and classifier on the held-out benchmark
 ```
 
 ## Limitations and Next Steps
@@ -187,9 +219,9 @@ flagging every typo would contradict how courts actually rule.
 
 **Dataset source.** The labeled data is hand-built from institutional model clauses
 and defect patterns documented in published court decisions. Real commercial arbitration
-clauses sit in confidential contracts and are not publicly scrapable. The 94.0% figure
-describes performance on this constructed dataset, not on production contracts. The
-obvious next test: clauses quoted verbatim in published jurisdictional-challenge
+clauses sit in confidential contracts and are not publicly scrapable. The accuracy figures
+describe performance on this constructed dataset, not on production contracts. The held-out benchmark is a first
+step; the next one is clauses quoted verbatim in published jurisdictional-challenge
 decisions, since those were not written by me.
 
 **Jurisdictional scope.** The Chinese rule set covers PRC mainland arbitration law
@@ -200,6 +232,10 @@ standards.
 **Code-switched clauses.** Neither rule engine has been tested on clauses mixing
 Chinese and English in one sentence, which does happen in bilingual contracts. Both
 engines assume single-language input.
+
+## License
+
+Released under the [MIT License](LICENSE).
 
 ## Disclaimer
 

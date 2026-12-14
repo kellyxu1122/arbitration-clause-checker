@@ -281,7 +281,8 @@ EN_GOOD = {
 
 EN_BAD = {
     # Each defective example is drafted to be otherwise complete, so the
-    # checker surfaces exactly the one defect the label describes.
+    # checker surfaces exactly the one defect the label describes. The last
+    # entry is the exception: it combines several defects in one clause.
     "Consent & Jurisdiction Conflict — ambiguous 'may' instead of 'shall'": (
         "In the event of any dispute arising out of or in connection with this Agreement, either party may submit "
         "the matter to arbitration administered by the International Chamber of Commerce in accordance with the "
@@ -309,10 +310,10 @@ EN_BAD = {
         "arbitrator. The language of the arbitration shall be English. This Agreement is governed by Singapore law."
     ),
     "Defective Rule Selection — institutional rules not specified": (
-        "Any dispute arising out of or in connection with this Agreement shall be submitted to binding "
-        "arbitration before JAMS. The seat of arbitration shall be New York, New York. The tribunal shall "
+        "Any dispute arising out of or in connection with this cross-border Agreement shall be submitted to "
+        "binding arbitration before JAMS. The seat of arbitration shall be New York, New York. The tribunal shall "
         "consist of one arbitrator. The language of the arbitration shall be English. This Agreement is governed "
-        "by New York law."
+        "by the laws of Germany."
     ),
     "Defective Rule Selection — domestic rules incorrectly applied": (
         "Any dispute arising out of or in connection with this international Agreement shall be resolved by "
@@ -322,14 +323,14 @@ EN_BAD = {
     ),
     "Missing Procedural Elements — no seat of arbitration specified": (
         "Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration "
-        "administered by the International Chamber of Commerce in accordance with the ICC Rules of Arbitration. "
-        "The tribunal shall consist of three arbitrators. The language of the arbitration shall be English. This "
-        "Agreement is governed by the laws of England and Wales."
+        "before three arbitrators, one appointed by each party and the third by the two so appointed. The "
+        "language of the arbitration shall be English. This Agreement is governed by the laws of England and Wales."
     ),
-    "Missing Procedural Elements — language of arbitration not specified": (
+    "Structural Defects — award open to appeal on the merits": (
         "Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration "
         "administered by the ICC in accordance with the ICC Rules of Arbitration. The seat of arbitration shall "
-        "be Paris. The tribunal shall consist of three arbitrators. This Agreement is governed by French law."
+        "be Paris. The tribunal shall consist of three arbitrators. Either party may appeal the award to the "
+        "Paris Court of Appeal on any question of law or fact. This Agreement is governed by French law."
     ),
     "Missing Procedural Elements — unworkable tribunal composition (even number)": (
         "Any dispute arising out of or in connection with this Agreement shall be finally resolved by arbitration "
@@ -350,6 +351,12 @@ EN_BAD = {
         "submitted to arbitration administered by the ICC under the ICC Rules. The seat of arbitration shall be "
         "Paris. The tribunal shall consist of three arbitrators. The language of the arbitration shall be "
         "English. This Agreement is governed by French law."
+    ),
+    "Multiple defects — optional AAA clause with ICC Rules and a court option": (
+        "The parties shall first attempt to resolve any dispute through good-faith negotiation. Any dispute "
+        "arising under this Agreement may be submitted to arbitration administered by the American Arbitration "
+        "Association under the ICC Rules of Arbitration, or either party may bring an action in a court of "
+        "competent jurisdiction. The Seller alone may elect to refer any dispute to the courts of New York."
     ),
 }
 
